@@ -214,7 +214,8 @@ func (m matcher) matchWorker(
 				}
 			}
 
-			if ns.Cardinality < 2 && !m.cfg.WithUninomialFuzzyMatch {
+			if ns.Cardinality < 2 && !ns.IsHybridFormula &&
+				!m.cfg.WithUninomialFuzzyMatch {
 				if matchResult == nil {
 					matchResult = emptyResult(ns)
 				}

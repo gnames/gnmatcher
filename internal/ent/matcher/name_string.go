@@ -38,6 +38,11 @@ type nameString struct {
 	// IsVirus is true if parsed name seem to be a virus
 	IsVirus bool
 
+	// IsHybridFormula is true for names like "Aus bus × Aus cus". Their
+	// cardinality is 0, but they are matched exactly and fuzzily as a whole.
+	// They are not matched partially: one parent does not identify a hybrid.
+	IsHybridFormula bool
+
 	// Partial contains truncated versions of Canonical form. It is important
 	// for matching names that could not be matched for all specific epithets.
 	Partial *partial
@@ -75,6 +80,8 @@ func newNameString(
 			Canonical:       prsd.Canonical.Simple,
 			CanonicalStemID: gnuuid.New(prsd.Canonical.Stemmed).String(),
 			CanonicalStem:   prsd.Canonical.Stemmed,
+			IsHybridFormula: prsd.Hybrid != nil &&
+				*prsd.Hybrid == parsed.HybridFormulaAnnot,
 		}
 
 		ns.newPartial(prsd)

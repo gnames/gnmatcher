@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 
 	mlib "github.com/gnames/gnlib/ent/matcher"
@@ -264,21 +265,42 @@ func truncateNamesToMaxNumber(names []string, maxNum int) []string {
 // detectAbbreviated checks if parsed name is abbreviated. If name is not
 // abbreviated the function returns nil. If it is abbreviated, it returns
 // result with the MatchType 'NONE'.
+//
+// The genus abbreviation warning alone is not enough. In a hybrid formula
+// like "Equisetum arvense × E. fluviatile" the parser expands "E." to the
+// genus given earlier, so the canonical form has no abbreviation and can be
+// matched.
 func detectAbbreviated(prsd *parsed.Parsed) *mlib.Match {
 	// Abbreviations belong to ParseQuality 4
 	if prsd.ParseQuality != 4 {
 		return nil
 	}
-	for _, v := range prsd.QualityWarnings {
-		if v.Warning == parsed.GenusAbbrWarn {
-			return &mlib.Match{
-				ID:        prsd.VerbatimID,
-				Name:      prsd.Verbatim,
-				MatchType: vlib.NoMatch,
-			}
+	if !slices.ContainsFunc(prsd.QualityWarnings, isGenusAbbr) {
+		return nil
+	}
+	if prsd.Canonical != nil && !hasAbbreviation(prsd.Canonical.Simple) {
+		return nil
+	}
+	return &mlib.Match{
+		ID:        prsd.VerbatimID,
+		Name:      prsd.Verbatim,
+		MatchType: vlib.NoMatch,
+	}
+}
+
+func isGenusAbbr(w parsed.QualityWarning) bool {
+	return w.Warning == parsed.GenusAbbrWarn
+}
+
+// hasAbbreviation checks if a canonical form contains an abbreviated word,
+// such as "E." in "E. arvense". Canonical forms have no periods otherwise.
+func hasAbbreviation(canonical string) bool {
+	for w := range strings.FieldsSeq(canonical) {
+		if strings.HasSuffix(w, ".") {
+			return true
 		}
 	}
-	return nil
+	return false
 }
 
 func (m matcher) exactStemMatches(

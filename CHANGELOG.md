@@ -1,11 +1,21 @@
 # Changelog
 
+## [v1.3.0] - 2026-12-16 Wed
+
+Add [#161]: Reconcile hybrid formulae, fuzzy match hybrid formulae as a whole.
+They are still not matched partially, because one parent does not identify
+hybrid and because they are not real species.
+Match hybrid formulae with expanded genus abbreviations, for example
+"Equisetum arvense × E. fluviatile". A name is abbreviated only if its
+canonical form still has an abbreviated word.
+Add: update modules.
+
 ## [v1.2.1] - 2026-11-10 Tue
 
 Fix: slow start. Read the `all_canonicals_misspelled` flag of
-`canonical_stems` instead of joining `name_strings` and `canonicals` for bloom filters and trie.
-It requires a database with this column, created or migrated by the
-current gndb.
+`canonical_stems` instead of joining `name_strings` and `canonicals`
+for bloom filters and trie. It requires a database with this column,
+created or migrated by the current gndb.
 
 ## [v1.2.0] - 2026-11-09 Mon
 
@@ -374,6 +384,7 @@ Fix: .envrc example.
 
 This document follows [changelog guidelines]
 
+[v1.3.0]: https://github.com/gnames/gnmatcher/compare/v1.2.1...v1.3.0
 [v1.2.1]: https://github.com/gnames/gnmatcher/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/gnames/gnmatcher/compare/v1.1.29...v1.2.0
 [v1.1.29]: https://github.com/gnames/gnmatcher/compare/v1.1.28...v1.1.29
